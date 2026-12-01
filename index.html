@@ -260,9 +260,9 @@
           <span id="apiModeLabel">Mode: Demo Lokal (Hubungkan API)</span>
         </button>
 
-        <button onclick="resetDemoData()" class="w-full py-1.5 px-3 rounded-xl text-[11px] font-semibold text-slate-500 hover:text-slate-700 hover:bg-white/60 flex items-center justify-center gap-1.5 transition">
-          <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
-          <span>Reset Data Awal CSV</span>
+        <button onclick="resetDemoData()" class="w-full py-1.5 px-3 rounded-xl text-[11px] font-semibold text-slate-500 hover:text-rose-600 hover:bg-white/60 flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="trash-2" class="w-3 h-3"></i>
+          <span>Kosongkan Data (Mulai dari Nol)</span>
         </button>
       </div>
     </aside>
@@ -869,9 +869,9 @@
   <!-- ===================================================================== -->
   <script>
     // =========================================================================
-    // 1. KONSTANTA & SEED DATA DARI SPREADSHEET 2026
+    // 1. KONSTANTA & DATA AWAL KOSONG (MULAI DARI NOL)
     // =========================================================================
-    const STORAGE_KEY = 'keuangan_kita_glass_multiyear_v1';
+    const STORAGE_KEY = 'keuangan_kita_glass_clean_v1';
     const PROFILE_KEY = 'keuangan_kita_profile';
     const API_CONFIG_KEY = 'keuangan_kita_api_config';
     const SUPPORTED_YEARS = ['2026', '2027', '2028'];
@@ -910,98 +910,20 @@
     }
 
     function getInitialSeedData() {
+      const now = new Date();
+      const y = SUPPORTED_YEARS.includes(String(now.getFullYear())) ? String(now.getFullYear()) : '2026';
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const initialPeriod = `${y}-${m}`;
+
       return {
-        activeYear: '2026',
-        activePeriod: '2026-04',
-        syncEvents: 2,
+        activeYear: y,
+        activePeriod: initialPeriod,
+        syncEvents: 0,
         periods: {
-          '2026-01': {
-            incomes: [{ id: 'inc-jan-1', source: 'Gaji', type: 'Utama', amount: 4320000 }],
-            budgets: [
-              { id: 'b-jan-1', category: 'FIXED', name: 'Emak', priority: 'High', planned: 300000, actual: 300000 },
-              { id: 'b-jan-2', category: 'FIXED', name: 'Kendaraan', priority: 'High', planned: 116000, actual: 116000 },
-              { id: 'b-jan-3', category: 'FIXED', name: 'Pajak', priority: 'High', planned: 25400, actual: 25400 },
-              { id: 'b-jan-4', category: 'FIXED', name: 'Kost', priority: 'High', planned: 350000, actual: 350000 },
-              { id: 'b-jan-5', category: 'FIXED', name: 'Makan', priority: 'High', planned: 450000, actual: 450000 },
-            ],
+          [initialPeriod]: {
+            incomes: [],
+            budgets: [],
             transactions: []
-          },
-          '2026-02': {
-            incomes: [
-              { id: 'inc-feb-1', source: 'Gaji', type: 'Utama', amount: 4249000 },
-              { id: 'inc-feb-2', source: 'THR', type: 'Sampingan', amount: 1541670 }
-            ],
-            budgets: [
-              { id: 'b-feb-1', category: 'FIXED', name: 'Ortu', priority: 'Medium', planned: 400000, actual: 400000 },
-              { id: 'b-feb-2', category: 'FIXED', name: 'Kendaraan', priority: 'Medium', planned: 116000, actual: 116000 },
-              { id: 'b-feb-3', category: 'FIXED', name: 'Pajak', priority: 'High', planned: 50800, actual: 50800 },
-              { id: 'b-feb-4', category: 'FIXED', name: 'Kost', priority: 'High', planned: 350000, actual: 350000 },
-              { id: 'b-feb-5', category: 'FIXED', name: 'Makan', priority: 'High', planned: 450000, actual: 450000 },
-              { id: 'b-feb-6', category: 'FIXED', name: 'Sedekah', priority: 'Medium', planned: 100000, actual: 100000 },
-              { id: 'b-feb-7', category: 'DEBT', name: 'Paylater', priority: 'High', planned: 306205, actual: 306205 },
-              { id: 'b-feb-8', category: 'DEBT', name: 'Hutang faujul', priority: 'High', planned: 500000, actual: 500000 },
-              { id: 'b-feb-9', category: 'DEBT', name: 'Service motor', priority: 'High', planned: 235000, actual: 235000 },
-              { id: 'b-feb-10', category: 'SAVING', name: 'RDPU', priority: 'High', planned: 2500000, actual: 2500000 }
-            ],
-            transactions: [
-              { id: 'tf-1', subLedger: 'DAILY', date: '2026-02-05', desc: 'Beli muesli', qty: 1, unitPrice: 28999, total: 28999, note: '[Suami]', by: 'Suami' },
-              { id: 'tf-2', subLedger: 'DAILY', date: '2026-02-06', desc: 'Tempat Sabun', qty: 1, unitPrice: 1682, total: 1682, note: '[Istri]', by: 'Istri' },
-              { id: 'tf-3', subLedger: 'DAILY', date: '2026-02-06', desc: 'Keranjang sabun', qty: 1, unitPrice: 4485, total: 4485, note: '[Istri]', by: 'Istri' },
-              { id: 'tf-4', subLedger: 'DAILY', date: '2026-02-06', desc: 'Kapstok', qty: 1, unitPrice: 7756, total: 7756, note: '[Istri]', by: 'Istri' },
-              { id: 'tf-5', subLedger: 'DAILY', date: '2026-02-25', desc: 'Bensin jalan ke rumah', qty: 1, unitPrice: 100000, total: 100000, note: '[Suami]', by: 'Suami' },
-              { id: 'tf-6', subLedger: 'DAILY', date: '2026-02-27', desc: 'Beli Template', qty: 1, unitPrice: 24989, total: 24989, note: '[Suami]', by: 'Suami' },
-              { id: 'tf-7', subLedger: 'DAILY', date: '2026-02-27', desc: 'Beli tisu', qty: 1, unitPrice: 24399, total: 24399, note: '[Istri]', by: 'Istri' },
-              { id: 'tf-8', subLedger: 'DAILY', date: '2026-02-28', desc: 'Filter Kopi', qty: 1, unitPrice: 27399, total: 27399, note: '[Suami]', by: 'Suami' },
-              { id: 'tf-9', subLedger: 'SNACK', date: '2026-02-15', desc: 'Jajan Shopefood', qty: 1, unitPrice: 28000, total: 28000, note: '[Istri]', by: 'Istri' },
-              { id: 'tf-10', subLedger: 'SNACK', date: '2026-02-17', desc: 'Jajan sore', qty: 1, unitPrice: 60500, total: 60500, note: '[Suami]', by: 'Suami' },
-              { id: 'tf-11', subLedger: 'SNACK', date: '2026-02-18', desc: 'Jajan malam', qty: 1, unitPrice: 60000, total: 60000, note: '[Istri]', by: 'Istri' },
-              { id: 'tf-12', subLedger: 'SNACK', date: '2026-02-22', desc: 'Nongkrong weekend', qty: 1, unitPrice: 95440, total: 95440, note: '[Suami]', by: 'Suami' },
-              { id: 'tf-13', subLedger: 'SNACK', date: '2026-02-23', desc: 'Jajan ringan lainnya', qty: 1, unitPrice: 116000, total: 116000, note: '[Suami]', by: 'Suami' }
-            ]
-          },
-          '2026-03': {
-            incomes: [{ id: 'inc-mar-1', source: 'Gaji', type: 'Utama', amount: 4200000 }],
-            budgets: [
-              { id: 'b-mar-1', category: 'FIXED', name: 'ACARA BALIKAN LAMARAN', priority: 'Medium', planned: 1500000, actual: 1500000 },
-              { id: 'b-mar-2', category: 'FIXED', name: 'Makan', priority: 'High', planned: 450000, actual: 450000 },
-              { id: 'b-mar-3', category: 'FIXED', name: 'Kost', priority: 'High', planned: 350000, actual: 350000 },
-              { id: 'b-mar-4', category: 'FIXED', name: 'Parkir', priority: 'High', planned: 66000, actual: 66000 },
-              { id: 'b-mar-5', category: 'FIXED', name: 'Bensin', priority: 'High', planned: 50000, actual: 50000 },
-              { id: 'b-mar-6', category: 'FIXED', name: 'Oli', priority: 'High', planned: 55000, actual: 55000 },
-              { id: 'b-mar-7', category: 'DEBT', name: 'Paylater', priority: 'High', planned: 260951, actual: 260951 },
-              { id: 'b-mar-8', category: 'SAVING', name: 'RDPU', priority: 'High', planned: 2500000, actual: 500000 }
-            ],
-            transactions: [
-              { id: 'tm-1', subLedger: 'DAILY', date: '2026-03-25', desc: 'Beli Shopee', qty: 1, unitPrice: 19000, total: 19000, note: '[Istri]', by: 'Istri' },
-              { id: 'tm-2', subLedger: 'DAILY', date: '2026-03-26', desc: 'Beli Kopi', qty: 1, unitPrice: 16730, total: 16730, note: '[Suami]', by: 'Suami' },
-              { id: 'tm-3', subLedger: 'DAILY', date: '2026-03-29', desc: 'Kolega Coffe', qty: 1, unitPrice: 40000, total: 40000, note: '[Suami]', by: 'Suami' },
-              { id: 'tm-4', subLedger: 'DAILY', date: '2026-03-29', desc: 'Beli Shopee', qty: 1, unitPrice: 23694, total: 23694, note: '[Istri]', by: 'Istri' },
-              { id: 'tm-5', subLedger: 'DAILY', date: '2026-03-31', desc: 'Kebab Istanbul', qty: 1, unitPrice: 14000, total: 14000, note: '[Suami]', by: 'Suami' },
-              { id: 'tm-6', subLedger: 'SNACK', date: '2026-03-25', desc: 'Jajan di Indomaret', qty: 1, unitPrice: 15600, total: 15600, note: '[Suami]', by: 'Suami' },
-              { id: 'tm-7', subLedger: 'SNACK', date: '2026-03-29', desc: 'Jajan di Indomaret', qty: 1, unitPrice: 17500, total: 17500, note: '[Istri]', by: 'Istri' }
-            ]
-          },
-          '2026-04': {
-            incomes: [
-              { id: 'inc-apr-1', source: 'Gaji', type: 'Utama', amount: 4325000 },
-              { id: 'inc-apr-2', source: 'Bonus', type: 'Sampingan', amount: 200000 }
-            ],
-            budgets: [
-              { id: 'b-apr-1', category: 'FIXED', name: 'Kost', priority: 'High', planned: 350000, actual: 350000 },
-              { id: 'b-apr-2', category: 'FIXED', name: 'Ortu', priority: 'High', planned: 300000, actual: 300000 },
-              { id: 'b-apr-3', category: 'FIXED', name: 'Kendaraan', priority: 'High', planned: 116000, actual: 111600 },
-              { id: 'b-apr-4', category: 'FIXED', name: 'Makan', priority: 'High', planned: 350000, actual: 350000 },
-              { id: 'b-apr-5', category: 'DEBT', name: 'Paylater', priority: 'High', planned: 400000, actual: 400743 },
-              { id: 'b-apr-6', category: 'DEBT', name: 'Perjalanan pulang', priority: 'High', planned: 100000, actual: 100000 },
-              { id: 'b-apr-7', category: 'SAVING', name: 'Reksadana', priority: 'High', planned: 3000000, actual: 2500000 }
-            ],
-            transactions: [
-              { id: 'ta-1', subLedger: 'DAILY', date: '2026-04-01', desc: 'Beli Tape', qty: 1, unitPrice: 100000, total: 100000, note: '[Suami]', by: 'Suami' },
-              { id: 'ta-2', subLedger: 'DAILY', date: '2026-04-02', desc: 'Wizzmie', qty: 1, unitPrice: 68500, total: 68500, note: '[Istri]', by: 'Istri' },
-              { id: 'ta-3', subLedger: 'DAILY', date: '2026-04-05', desc: 'Blackdew', qty: 1, unitPrice: 60600, total: 60600, note: '[Suami]', by: 'Suami' },
-              { id: 'ta-4', subLedger: 'SNACK', date: '2026-04-01', desc: 'Jajan di Alfamaret', qty: 1, unitPrice: 4900, total: 4900, note: '[Istri]', by: 'Istri' },
-              { id: 'ta-5', subLedger: 'SNACK', date: '2026-04-03', desc: 'Jajan di Indomaret', qty: 1, unitPrice: 15000, total: 15000, note: '[Suami]', by: 'Suami' }
-            ]
           }
         }
       };
@@ -1057,7 +979,7 @@
       appState = getInitialSeedData();
       setDefaultDateForActivePeriod();
       renderAll();
-      showToast('Data berhasil dikembalikan ke snapshot awal spreadsheet 2026.', 'info');
+      showToast('Seluruh data berhasil dikosongkan. Siap mulai dari nol!', 'info');
     }
 
     function formatRp(num) {
@@ -1183,7 +1105,13 @@
     function setDefaultDateForActivePeriod() {
       const dateInput = document.getElementById('trxDate');
       if (!dateInput) return;
-      dateInput.value = `${appState.activePeriod}-10`;
+      const now = new Date();
+      const currentYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      if (appState.activePeriod === currentYm) {
+        dateInput.value = `${currentYm}-${String(now.getDate()).padStart(2, '0')}`;
+      } else {
+        dateInput.value = `${appState.activePeriod}-01`;
+      }
       previewDateRouting();
     }
 
@@ -1277,7 +1205,7 @@
 
     async function pushToSheetsApi(action, payload) {
       const cfg = getApiConfig();
-      if (!cfg.endpoint) return;
+      if (!cfg.endpoint) return null;
       try {
         const sep = cfg.endpoint.includes('?') ? '&' : '?';
         const url = `${cfg.endpoint}${sep}period=${appState.activePeriod}&key=${encodeURIComponent(cfg.secretKey || '')}`;
@@ -1292,8 +1220,10 @@
         if (!res.ok || data.error) {
           throw new Error(data.error || `HTTP ${res.status}`);
         }
+        return data;
       } catch (err) {
         showToast(`Gagal push ke Google Sheets: ${err.message}`, 'error');
+        return null;
       }
     }
 
@@ -1349,7 +1279,7 @@
       showToast(`Two-Way Sync (Sheets → Web): 1 baris baru di T-${meta.code} (${meta.year}) otomatis ditarik ke Web!`, 'success');
     }
 
-    function realizeBudgetItem(id) {
+    async function realizeBudgetItem(id) {
       const p = appState.periods[appState.activePeriod];
       const item = p.budgets.find(b => b.id === id);
       if (!item) return;
@@ -1357,7 +1287,9 @@
       item.actual = item.actual === item.planned && item.planned > 0 ? 0 : item.planned;
       saveState(`Update D-${meta.code} ${meta.year}`);
       if (item.actualCell) {
-        pushToSheetsApi('UPDATE_BUDGET_ACTUAL', { actualCell: item.actualCell, actual: item.actual });
+        await pushToSheetsApi('UPDATE_BUDGET_ACTUAL', { actualCell: item.actualCell, actual: item.actual });
+      } else {
+        await syncWithGoogleSheets();
       }
       showToast(`${item.name}: Aktual diperbarui menjadi ${formatRp(item.actual)}`, 'success');
     }
@@ -1376,7 +1308,7 @@
       document.getElementById('budgetModal').classList.remove('hidden');
     }
 
-    function handleSaveBudget(e) {
+    async function handleSaveBudget(e) {
       e.preventDefault();
       const category = document.getElementById('budgetCatInput').value;
       const name = document.getElementById('budgetNameInput').value.trim();
@@ -1385,26 +1317,38 @@
       const actual = Number(document.getElementById('budgetActualInput').value) || 0;
 
       const p = appState.periods[appState.activePeriod];
-      p.budgets.push({
+      const newItem = {
         id: 'b-' + Date.now(),
         category,
         name,
         priority,
         planned,
         actual
-      });
+      };
+      p.budgets.push(newItem);
 
       closeModal('budgetModal');
       const meta = getMonthMeta(appState.activePeriod);
       saveState(`Push D-${meta.code} ${meta.year}`);
+      const res = await pushToSheetsApi('ADD_BUDGET', newItem);
+      if (res && res.actualCell) {
+        newItem.actualCell = res.actualCell;
+        newItem.sheetRow = res.row;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      }
       showToast(`Pos "${name}" tersimpan ke Google Sheets.`, 'success');
     }
 
-    function deleteBudgetItem(id) {
+    async function deleteBudgetItem(id) {
       const p = appState.periods[appState.activePeriod];
+      const target = p.budgets.find(b => b.id === id);
       p.budgets = p.budgets.filter(b => b.id !== id);
       const meta = getMonthMeta(appState.activePeriod);
       saveState(`Hapus baris D-${meta.code} ${meta.year}`);
+      if (target && target.sheetRow) {
+        await pushToSheetsApi('DELETE_DASHBOARD_ROW', { sheetRow: target.sheetRow });
+        await syncWithGoogleSheets();
+      }
       showToast('Pos anggaran dihapus.', 'info');
     }
 
@@ -1414,109 +1358,155 @@
       document.getElementById('incomeModal').classList.remove('hidden');
     }
 
-    function handleSaveIncome(e) {
+    async function handleSaveIncome(e) {
       e.preventDefault();
       const source = document.getElementById('incomeSourceInput').value.trim();
       const type = document.getElementById('incomeTypeInput').value;
       const amount = Number(document.getElementById('incomeAmountInput').value) || 0;
 
       const p = appState.periods[appState.activePeriod];
-      p.incomes.push({
+      const newInc = {
         id: 'inc-' + Date.now(),
         source,
         type,
         amount
-      });
+      };
+      p.incomes.push(newInc);
 
       closeModal('incomeModal');
       const meta = getMonthMeta(appState.activePeriod);
       saveState(`Push Pendapatan D-${meta.code} ${meta.year}`);
+      const res = await pushToSheetsApi('ADD_INCOME', newInc);
+      if (res && res.row) {
+        newInc.sheetRow = res.row;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      }
       showToast(`Pendapatan "${source}" ditambahkan.`, 'success');
     }
 
-    function deleteIncomeItem(id) {
+    async function deleteIncomeItem(id) {
       const p = appState.periods[appState.activePeriod];
+      const target = p.incomes.find(i => i.id === id);
       p.incomes = p.incomes.filter(i => i.id !== id);
       const meta = getMonthMeta(appState.activePeriod);
       saveState(`Hapus Pendapatan D-${meta.code} ${meta.year}`);
+      if (target && target.sheetRow) {
+        await pushToSheetsApi('DELETE_DASHBOARD_ROW', { sheetRow: target.sheetRow });
+        await syncWithGoogleSheets();
+      }
     }
 
-    function openNewMonthModal() {
-      const targetYear = appState.activeYear || appState.activePeriod.slice(0, 4) || '2026';
-      document.getElementById('modalTargetYearLabel').textContent = targetYear;
-      document.getElementById('modalFormYearLabel').textContent = targetYear;
+    function setSubLedger(subType) {
+      currentSubLedger = subType;
+      const btnDaily = document.getElementById('subTabDaily');
+      const btnSnack = document.getElementById('subTabSnack');
+      const dailyGroup = document.getElementById('dailyFieldsGroup');
+      const snackGroup = document.getElementById('snackFieldsGroup');
+      const totalBox = document.getElementById('dailyTotalBox');
+      const descLabel = document.getElementById('trxDescLabel');
+      const descInput = document.getElementById('trxDesc');
 
-      const sel = document.getElementById('newMonthSelect');
-      const monthEntries = Object.entries(MONTH_CODES);
-      sel.innerHTML = monthEntries.map(([mNum, mInfo]) => {
-        const key = `${targetYear}-${mNum}`;
-        const exists = !!appState.periods[key];
-        return `<option value="${key}" ${exists ? 'disabled' : ''}>${mInfo.name} ${targetYear} (D-${mInfo.code} & T-${mInfo.code})${exists ? ' — Sudah Ada' : ''}</option>`;
-      }).join('');
-
-      const firstAvailable = Array.from(sel.options).find(o => !o.disabled);
-      if (firstAvailable) sel.value = firstAvailable.value;
-      document.getElementById('newMonthModal').classList.remove('hidden');
+      if (subType === 'DAILY') {
+        btnDaily.className = 'py-2 px-3 rounded-xl text-xs font-bold month-pill-active transition';
+        btnSnack.className = 'py-2 px-3 rounded-xl text-xs font-bold text-slate-600 transition';
+        dailyGroup.classList.remove('hidden');
+        snackGroup.classList.add('hidden');
+        totalBox.classList.remove('hidden');
+        descLabel.textContent = 'Keterangan Item';
+        descInput.placeholder = 'Contoh: Beli muesli, Bensin, Belanja...';
+        calcDailyPreview();
+      } else {
+        btnSnack.className = 'py-2 px-3 rounded-xl text-xs font-bold month-pill-active transition';
+        btnDaily.className = 'py-2 px-3 rounded-xl text-xs font-bold text-slate-600 transition';
+        dailyGroup.classList.add('hidden');
+        snackGroup.classList.remove('hidden');
+        totalBox.classList.add('hidden');
+        descLabel.textContent = 'Jajanan / Nongkrong';
+        descInput.placeholder = 'Contoh: Jajan Indomaret, Kopi, Nongkrong...';
+      }
     }
 
     function provisionPeriodIfMissing(periodKey) {
       if (appState.periods[periodKey]) return false;
-      const keys = Object.keys(appState.periods).sort();
-      const lastKey = keys[keys.length - 1];
-      const templateSource = appState.periods[lastKey];
+
+      const sortedKeys = Object.keys(appState.periods).sort();
+      const latestKey = sortedKeys[sortedKeys.length - 1];
+      const latestPeriod = latestKey ? appState.periods[latestKey] : null;
+
+      const clonedBudgets = latestPeriod && latestPeriod.budgets.length > 0
+        ? latestPeriod.budgets.map((b, idx) => ({
+            id: `b-${periodKey}-${Date.now()}-${idx}`,
+            category: b.category,
+            name: b.name,
+            priority: b.priority,
+            planned: Number(b.planned) || 0,
+            actual: 0
+          }))
+        : [];
+
+      const clonedIncomes = latestPeriod && latestPeriod.incomes.length > 0
+        ? latestPeriod.incomes
+            .filter(inc => inc.type === 'Utama')
+            .map((inc, idx) => ({
+              id: `inc-${periodKey}-${Date.now()}-${idx}`,
+              source: inc.source,
+              type: inc.type,
+              amount: Number(inc.amount) || 0
+            }))
+        : [];
 
       appState.periods[periodKey] = {
-        incomes: templateSource.incomes.map((inc, idx) => ({ ...inc, id: `inc-${periodKey}-${idx}-${Date.now()}` })),
-        budgets: templateSource.budgets.map((b, idx) => ({ ...b, id: `b-${periodKey}-${idx}-${Date.now()}`, actual: 0 })),
+        incomes: clonedIncomes,
+        budgets: clonedBudgets,
         transactions: []
       };
       return true;
     }
 
-    function handleProvisionMonth(e) {
-      e.preventDefault();
-      const targetKey = document.getElementById('newMonthSelect').value;
-      if (!targetKey || appState.periods[targetKey]) {
-        closeModal('newMonthModal');
-        return;
+    function openNewMonthModal() {
+      const targetYear = appState.activeYear || (appState.activePeriod || '2026-04').slice(0, 4) || '2026';
+      document.getElementById('modalTargetYearLabel').textContent = targetYear;
+      document.getElementById('modalFormYearLabel').textContent = targetYear;
+
+      const selectEl = document.getElementById('newMonthSelect');
+      selectEl.innerHTML = Object.entries(MONTH_CODES)
+        .map(([mNum, info]) => {
+          const candidateKey = `${targetYear}-${mNum}`;
+          const exists = !!appState.periods[candidateKey];
+          return `<option value="${mNum}">${info.name} (${info.code}) ${exists ? '• Sudah Ada' : '• Baru'}</option>`;
+        })
+        .join('');
+
+      const firstMissing = Object.keys(MONTH_CODES).find(mNum => !appState.periods[`${targetYear}-${mNum}`]);
+      if (firstMissing) {
+        selectEl.value = firstMissing;
       }
-      provisionPeriodIfMissing(targetKey);
-      appState.activePeriod = targetKey;
-      appState.activeYear = targetKey.slice(0, 4);
-      closeModal('newMonthModal');
-      setDefaultDateForActivePeriod();
-      const meta = getMonthMeta(targetKey);
-      saveState(`Buat D-${meta.code} & T-${meta.code} (${meta.year})`);
-      showToast(`Template D-${meta.code} & T-${meta.code} (${meta.year}) berhasil dibuat!`, 'success');
+
+      document.getElementById('newMonthModal').classList.remove('hidden');
+      lucide.createIcons();
     }
 
-    // =========================================================================
-    // 6. QUICK TRANSACTION LOGGER (T-[BULAN])
-    // =========================================================================
-    function setSubLedger(type) {
-      currentSubLedger = type;
-      const btnD = document.getElementById('subTabDaily');
-      const btnS = document.getElementById('subTabSnack');
-      const dailyGrp = document.getElementById('dailyFieldsGroup');
-      const snackGrp = document.getElementById('snackFieldsGroup');
-      const totalBox = document.getElementById('dailyTotalBox');
-      const descLbl = document.getElementById('trxDescLabel');
+    async function handleProvisionMonth(e) {
+      e.preventDefault();
+      const targetYear = appState.activeYear || (appState.activePeriod || '2026-04').slice(0, 4) || '2026';
+      const monthNum = document.getElementById('newMonthSelect').value;
+      const periodKey = `${targetYear}-${monthNum}`;
+      const meta = getMonthMeta(periodKey);
 
-      if (type === 'DAILY') {
-        btnD.className = 'py-2 px-3 rounded-xl text-xs font-bold month-pill-active transition';
-        btnS.className = 'py-2 px-3 rounded-xl text-xs font-bold text-slate-600 transition';
-        dailyGrp.classList.remove('hidden');
-        totalBox.classList.remove('hidden');
-        snackGrp.classList.add('hidden');
-        descLbl.textContent = 'Keterangan Item (Sehari-Hari)';
-      } else {
-        btnS.className = 'py-2 px-3 rounded-xl text-xs font-bold month-pill-active transition';
-        btnD.className = 'py-2 px-3 rounded-xl text-xs font-bold text-slate-600 transition';
-        dailyGrp.classList.add('hidden');
-        totalBox.classList.add('hidden');
-        snackGrp.classList.remove('hidden');
-        descLbl.textContent = 'Jajanan / Tempat Nongkrong';
-      }
+      const createdNew = provisionPeriodIfMissing(periodKey);
+      appState.activePeriod = periodKey;
+      appState.activeYear = targetYear;
+      closeModal('newMonthModal');
+      setDefaultDateForActivePeriod();
+      saveState(createdNew ? `Buat D-${meta.code} & T-${meta.code} (${targetYear})` : `Buka D-${meta.code} & T-${meta.code}`);
+
+      await pushToSheetsApi('PROVISION_PERIOD', { period: periodKey });
+      showToast(
+        createdNew
+          ? `Template D-${meta.code} & T-${meta.code} (${targetYear}) berhasil dibuat!`
+          : `Periode ${meta.name} ${targetYear} sudah tersedia dan diaktifkan.`,
+        'success'
+      );
     }
 
     function calcDailyPreview() {
